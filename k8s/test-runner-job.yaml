@@ -1,0 +1,40 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: selenium-test-runner
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+
+      containers:
+      - name: test-runner
+        image: dipankar2025/python-k8s-automation:latest
+        imagePullPolicy: Always
+
+        env:
+        - name: SELENIUM_HUB_URL
+          value: "http://selenium-hub:4444/wd/hub"
+
+        command:
+        - sh
+        - -c
+        - |
+          pytest \
+            -n 3 \
+            --dist=load \
+            -v \
+            --html=/app/reports/report.html \
+            --self-contained-html \
+            tests/
+
+        volumeMounts:
+        - name: test-reports
+          mountPath: /app/reports
+
+      volumes:
+      - name: test-reports
+        hostPath:
+          path: /tmp/test-reports
+          type: DirectoryOrCreate

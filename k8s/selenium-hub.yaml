@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: selenium-hub
+  labels:
+    app: selenium-hub
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: selenium-hub
+  template:
+    metadata:
+      labels:
+        app: selenium-hub
+    spec:
+      containers:
+      - name: selenium-hub
+        image: selenium/hub:4.18.0
+        ports:
+        - containerPort: 4444
+        - containerPort: 4442
+        - containerPort: 4443
+        resources:
+          limits:
+            cpu: "500m"
+            memory: "512Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: selenium-hub
+  labels:
+    app: selenium-hub
+spec:
+  type: NodePort
+  ports:
+    - port: 4444
+      targetPort: 4444
+      nodePort: 30001
+      name: http
+    - port: 4442
+      targetPort: 4442
+      name: publish
+    - port: 4443
+      targetPort: 4443
+      name: subscribe
+  selector:
+    app: selenium-hub
